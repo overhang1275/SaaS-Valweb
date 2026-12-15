@@ -9,7 +9,7 @@ import { getMailSettings, getSmtpConfig, saveMailSettings } from "../../src/feat
 
 const adminId = randomUUID(), clientId = randomUUID(), tenantId = randomUUID();
 const admin = { id: adminId, role: "ADMIN" as const, tenantId: null, sessionVersion: 0 };
-const input = { host: "smtp.example.test", port: 587, from: "Valweb <sender@example.test>", user: "mailer@example.test", password: "test-only-private-password" };
+const input = { host: "smtp.example.test", port: 587, from: "Verifolia <sender@example.test>", user: "mailer@example.test", password: "test-only-private-password" };
 let original: Awaited<ReturnType<typeof prisma.smtpSettings.findUnique>>;
 
 beforeAll(async () => {

@@ -29,7 +29,7 @@ async function shot(target: Page, name: string) {
 }
 try {
   await mkdir("output/playwright", { recursive: true });
-  await prisma.tenant.create({ data: { id: tenantId, name: "Computer Forms · pruebas de interfaz" } });
+  await prisma.tenant.create({ data: { id: tenantId, name: "Verifolia · pruebas de interfaz" } });
   await prisma.user.create({ data: { id: userId, tenantId, email, name: "Operador de validaciones", role: "CLIENT", status: "ACTIVE", passwordHash: await hash(password) } });
   await prisma.validation.create({ data: { id: validationId, tenantId, createdById: userId, publicToken, name: "Documentos de seguridad", title: "Consulta tu documento", instructions: "Escribe el código alfanumérico de tu documento.", successMessage: "Documento encontrado.", errorMessage: "El código no está registrado.", status: "ACTIVE" } });
   await prisma.dataset.create({ data: { id: datasetId, tenantId, validationId, status: "PUBLISHED", recordCount: 1 } });
@@ -76,8 +76,8 @@ try {
     await shot(page, `editor-${width}`);
   }
   await page.getByRole("button", { name: "Abrir navegación", exact: true }).click();
-  await page.getByRole("dialog", { name: "Navegación de Valweb", exact: true }).waitFor(); await shot(page, "drawer-390"); await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Navegación de Valweb", exact: true }).waitFor({ state: "hidden" });
+  await page.getByRole("dialog", { name: "Navegación de Verifolia", exact: true }).waitFor(); await shot(page, "drawer-390"); await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Navegación de Verifolia", exact: true }).waitFor({ state: "hidden" });
   await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Abrir navegación");
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("aria-label")), "Abrir navegación");
   await selectTab(page, "Registros");

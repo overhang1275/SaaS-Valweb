@@ -25,7 +25,7 @@ it('uses saved configuration for both queued access emails and the configured te
   vi.stubEnv('SMTP_HOST', 'environment.example.test');
   vi.stubEnv('SMTP_USER', 'environment@example.test');
   vi.stubEnv('SMTP_PASSWORD', 'environment-password');
-  settings.read.mockResolvedValue({ id: 1, host: 'saved.example.test', port: 465, from: 'Valweb <saved@example.test>', user: 'saved@example.test', encryptedPassword: encryptSecret('saved-password', 'smtp-settings') });
+  settings.read.mockResolvedValue({ id: 1, host: 'saved.example.test', port: 465, from: 'Verifolia <saved@example.test>', user: 'saved@example.test', encryptedPassword: encryptSecret('saved-password', 'smtp-settings') });
   await sendAccessEmail('recipient@example.test', 'a'.repeat(64), 'INVITE');
   expect(await sendConfiguredTestEmail()).toBe('saved@example.test');
   expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({ host: 'saved.example.test', port: 465, secure: true, auth: { user: 'saved@example.test', pass: 'saved-password' } }));
@@ -40,6 +40,6 @@ it('requires STARTTLS when authenticating to a custom SMTP server', async () => 
 it('sends the test to the sender address when the SMTP login is not an email address', async () => {
   vi.stubEnv('NEXTAUTH_SECRET', 'test-mail-settings-encryption-key');
   vi.stubEnv('NEXTAUTH_URL', 'https://example.test');
-  settings.read.mockResolvedValue({ id: 1, host: 'saved.example.test', port: 587, from: 'Valweb <sender@example.test>', user: 'smtp-login', encryptedPassword: encryptSecret('saved-password', 'smtp-settings') });
+  settings.read.mockResolvedValue({ id: 1, host: 'saved.example.test', port: 587, from: 'Verifolia <sender@example.test>', user: 'smtp-login', encryptedPassword: encryptSecret('saved-password', 'smtp-settings') });
   expect(await sendConfiguredTestEmail()).toBe('sender@example.test');
 });

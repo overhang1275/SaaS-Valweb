@@ -9,6 +9,7 @@ import { limitRequest } from "@/features/identity/rate-limit";
 import { sendConfiguredTestEmail } from "@/features/identity/mail";
 import { restartImportWorker } from "./service";
 import { getMailSettings, MailSettingsError, saveMailSettings } from "./mail-settings";
+import { savePublicBrandSettings } from "./public-brand";
 
 export async function saveMailSettingsAction(_: ActionState, form: FormData): Promise<ActionState> {
   try {
@@ -21,6 +22,19 @@ export async function saveMailSettingsAction(_: ActionState, form: FormData): Pr
     return { status: "error", message: cause instanceof MailSettingsError ? cause.message : cause instanceof ZodError
       ? "Revisa el servidor, puerto, remitente y credenciales SMTP."
       : "No se pudo guardar el correo. Comprueba tu acceso y vuelve a intentarlo." };
+  }
+}
+
+export async function savePublicBrandSettingsAction(state: ActionState, form: FormData): Promise<ActionState> {
+  void state;
+  try {
+    const actor = await getActor();
+    if (!actor || actor.role !== "ADMIN") return { status: "error", message: "Solo un administrador puede cambiar la marca pública." };
+    await savePublicBrandSettings(actor, Object.fromEntries(form));
+    revalidatePath("/admin/ajustes");
+    return { status: "success", message: "La marca se guardó y ya aparece en los enlaces públicos." };
+  } catch (cause) {
+    return { status: "error", message: cause instanceof ZodError ? cause.issues[0]?.message ?? "Revisa los datos de marca." : "No se pudo guardar la marca. Comprueba tu acceso e inténtalo de nuevo." };
   }
 }
 

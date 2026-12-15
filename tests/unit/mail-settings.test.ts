@@ -11,7 +11,7 @@ import { getMailSettings, getSmtpConfig, saveMailSettings } from "../../src/feat
 import { decryptSecret, encryptSecret } from "../../src/lib/secrets";
 
 const admin = { id: "00000000-0000-4000-8000-000000000001", role: "ADMIN" as const, tenantId: null, sessionVersion: 0 };
-const input = { host: "smtp.example.test", port: 587, from: "Valweb <sender@example.test>", user: "mailer@example.test", password: "new-private-password" };
+const input = { host: "smtp.example.test", port: 587, from: "Verifolia <sender@example.test>", user: "mailer@example.test", password: "new-private-password" };
 const stored = () => ({ id: 1, host: input.host, port: input.port, from: input.from, user: input.user, encryptedPassword: encryptSecret("previous-password", "smtp-settings"), updatedAt: new Date() });
 
 beforeEach(() => {

@@ -88,14 +88,14 @@ export function DocumentViewer({ grant, alt, onRetry }: { grant: string; alt: st
         const response = await fetch("/api/public/images", { method: "POST", credentials: "same-origin", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grant }), signal: controller.signal });
         if (!response.ok) {
           const result = await response.json().catch(() => null);
-          throw new Error(result?.message || "No se pudo entregar la imagen. Vuelve a consultar el código.");
+          throw new Error(result?.message || "No pudimos mostrar la imagen. Vuelve a buscar el código.");
         }
         const image = await createImageBitmap(await response.blob());
         if (disposed) { image.close(); return; }
-        if (!canvas.current?.getContext("2d")) { image.close(); throw new Error("Tu navegador no permite mostrar este visor. Prueba con otro navegador."); }
+        if (!canvas.current?.getContext("2d")) { image.close(); throw new Error("Tu navegador no puede mostrar esta imagen. Prueba con otro navegador."); }
         bitmap.current = image; paint(); setStatus("ready");
       } catch (cause) {
-        if (!disposed) { setError(controller.signal.aborted ? "La imagen tardó demasiado en cargar. Inténtalo de nuevo." : cause instanceof Error ? cause.message : "No se pudo leer la imagen."); setStatus("error"); }
+        if (!disposed) { setError(controller.signal.aborted ? "La imagen tardó en cargar. Inténtalo de nuevo." : cause instanceof Error ? cause.message : "No pudimos abrir la imagen."); setStatus("error"); }
       } finally { clearTimeout(timer); }
     })();
     return () => { disposed = true; clearTimeout(timer); controller.abort(); bitmap.current?.close(); bitmap.current = null; };
@@ -119,7 +119,7 @@ export function DocumentViewer({ grant, alt, onRetry }: { grant: string; alt: st
     return () => { observer.disconnect(); surface.removeEventListener("wheel", wheel); cancelAnimationFrame(animation.current); animation.current = 0; };
   }, [commit]);
 
-  return <section className="document-viewer" aria-label="Visor del documento">
+  return <section className="document-viewer" aria-label="Visor de imagen del documento">
     <div className="document-viewer-toolbar" role="group" aria-label="Controles de imagen">
       <button type="button" className="icon-button" aria-label="Alejar imagen" aria-controls={canvasId} disabled={status !== "ready" || view.zoom <= MIN_ZOOM} onClick={() => changeZoom(transform.current.zoom - .25)}><ZoomOut size={19} aria-hidden="true" /></button>
       <output className="document-zoom-value" aria-label="Nivel de zoom">{Math.round(view.zoom * 100)}%</output>
@@ -137,9 +137,9 @@ export function DocumentViewer({ grant, alt, onRetry }: { grant: string; alt: st
           commit({ ...transform.current, x: transform.current.x + (event.key === "ArrowLeft" ? step : event.key === "ArrowRight" ? -step : 0), y: transform.current.y + (event.key === "ArrowUp" ? step : event.key === "ArrowDown" ? -step : 0) });
         }
       }}>Imagen del documento. Usa los datos de texto del resultado para consultar su información.</canvas>
-      {status === "loading" && <span className="sr-only" role="status">Cargando imagen del documento…</span>}
+      {status === "loading" && <span className="sr-only" role="status">Cargando la imagen…</span>}
       {status === "error" && <div className="image-fallback viewer-error" role="alert"><ImageOff size={28} aria-hidden="true" /><p>{error}</p><button className="button button-secondary" onClick={onRetry}>Reintentar imagen</button></div>}
     </div>
-    <p className="help viewer-help" id={helpId}><Move size={15} aria-hidden="true" />Amplía y arrastra dentro del visor. Usa dos dedos en pantalla táctil, Ctrl + rueda o las teclas + / −. Flechas para mover y 0 para ajustar.</p>
+    <p className="help viewer-help" id={helpId}><Move size={15} aria-hidden="true" />Arrastra para mover la imagen. En pantalla táctil, usa dos dedos para ampliar. En computadora, usa Ctrl + rueda o las teclas + y −. Pulsa 0 para ajustar.</p>
   </section>;
 }

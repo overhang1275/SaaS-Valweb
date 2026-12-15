@@ -7,7 +7,7 @@ import "./globals.css";
 import { MotionProvider } from "@/components/ui/motion";
 import { ConfirmationProvider } from "@/components/ui/confirmation";
 
-export const metadata: Metadata = { title: { default: "Valweb", template: "%s · Valweb" }, description: "Valweb, plataforma de validación documental de Computer Forms.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Verifolia", template: "%s · Verifolia" }, description: "Verifolia, plataforma de validación documental.", robots: { index: false, follow: false } };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="es"><body><a className="skip-link" href="#main-content">Saltar al contenido</a><MotionProvider><ConfirmationProvider>{children}</ConfirmationProvider></MotionProvider></body></html>;

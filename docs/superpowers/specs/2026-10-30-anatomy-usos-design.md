@@ -1,12 +1,12 @@
-# Usos de Anatomy en Valweb
+# Usos de Anatomy en Verifolia
 
 Fecha: 2026-10-30. Estado: caso 1 elegido por el usuario e implementado como material de capacitación; casos 2 y 3 siguen como propuestas.
 
-Usaría `/anatomy` para explicar procesos que hoy requieren varios pasos del manual, empezando por **cargar, revisar y publicar una base CSV**. Una máquina de inspección isométrica permitiría entender por qué recibir un archivo no lo hace visible de inmediato. El objetivo es ayudar al administrador a operar Valweb, sin añadir animación a las tareas habituales.
+Usaría `/anatomy` para explicar procesos que hoy requieren varios pasos del manual, empezando por **cargar, revisar y publicar una base CSV**. Una máquina de inspección isométrica permitiría entender por qué recibir un archivo no lo hace visible de inmediato. El objetivo es ayudar al administrador a operar Verifolia, sin añadir animación a las tareas habituales.
 
 ## Alcance y criterio Ponytail
 
-El caso 1 se entrega en [HTML autónomo](../../../manuales/figuras/carga-csv/index.html), con figura estática enlazada desde el manual, fuentes y pruebas propias. No cambia pantallas del panel, llamadas, fixtures, exportaciones ni datos de Valweb. No añade dependencias.
+El caso 1 se entrega en [HTML autónomo](../../../manuales/figuras/carga-csv/index.html), con figura estática enlazada desde el manual, fuentes y pruebas propias. No cambia pantallas del panel, llamadas, fixtures, exportaciones ni datos de Verifolia. No añade dependencias.
 
 Una figura se justifica si explica una decisión que el operador debe tomar. Para instrucciones cortas conservaría texto y el componente existente `HelpPopover`. Para arquitectura y relaciones entre servicios usaría diagramas convencionales. Anatomy aporta valor cuando el movimiento de un mecanismo reconocible explica el comportamiento.
 
@@ -15,7 +15,7 @@ Una figura se justifica si explica una decisión que el operador debe tomar. Par
 | Alternativa | Ventaja | Coste o límite |
 | --- | --- | --- |
 | Conservar manuales y ayudas de texto | Ya existen y son fáciles de mantener | El lector debe reconstruir mentalmente los estados del proceso |
-| Añadir una figura didáctica al material de capacitación | Permite explorar errores, revisión y publicación sin operar datos reales | Requiere mantener el modelo de la explicación alineado con Valweb |
+| Añadir una figura didáctica al material de capacitación | Permite explorar errores, revisión y publicación sin operar datos reales | Requiere mantener el modelo de la explicación alineado con Verifolia |
 | Integrar figuras en el panel | Ayuda disponible durante la operación | Añade peso, movimiento y mantenimiento a pantallas de trabajo |
 
 El usuario eligió implementar el caso 1 como figura didáctica para el material de capacitación, siguiendo la segunda alternativa. La integración en el panel solo tendría sentido si la figura resuelve una duda recurrente que el manual no cubre bien.

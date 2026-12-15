@@ -28,7 +28,7 @@ function failure(cause: unknown): ActionState {
       fieldErrors: Object.fromEntries(cause.issues.map(issue => [String(issue.path[0]), "Revisa este campo y su límite de caracteres."])),
     };
   }
-  const known = ["Selecciona una cuenta activa.", "La validación no está disponible.", "Para activar necesitas una cuenta activa, una imagen y folios publicados."];
+  const known = ["Selecciona una cuenta activa.", "La validación no está disponible.", "Para activar necesitas una cuenta activa, una imagen y folios publicados.", "La plataforma alcanzó el límite de validaciones web.", "LIMIT_VAL_WEB debe ser un entero igual o mayor que cero."];
   return {
     status: "error",
     message: cause instanceof Error && known.includes(cause.message)

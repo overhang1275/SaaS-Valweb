@@ -1,6 +1,6 @@
 # Guía del panel de administración
 
-**Para:** administradores de Valweb
+**Para:** administradores de Verifolia
 **Objetivo:** preparar cuentas, validaciones y enlaces públicos; controlar cargas, publicación y resultados.
 
 ![Formulario del panel para cargar imágenes por alfanumérico](./imagenes/panel-administracion.png)
@@ -17,7 +17,7 @@ Las validaciones y los datos pertenecen a una cuenta. Al crear una validación, 
 
 ## 1. Crear una cuenta e invitar a su equipo
 
-1. Inicia sesión en el dominio de Valweb habilitado para tu organización.
+1. Inicia sesión en el dominio de Verifolia habilitado para tu organización.
 2. Abre **Clientes → Crear cuenta**, escribe el nombre y guarda.
 3. Abre **Usuarios → Invitar usuario**. Captura nombre, correo y cuenta.
 4. La persona recibe un enlace de invitación válido durante 48 horas para crear su contraseña.
@@ -37,7 +37,7 @@ La persona invitada no inicia sesión en el panel. Entra desde cada enlace prote
 
 1. En **Validaciones**, selecciona **Nueva validación**.
 2. Elige la cuenta propietaria y completa el nombre interno, título público, instrucciones y mensajes de éxito y error. La descripción de imagen se usa como texto alternativo accesible.
-3. Guarda. Valweb reserva un enlace único para la validación. Editar los textos conserva ese enlace.
+3. Guarda. Verifolia reserva un enlace único para la validación. Editar los textos conserva ese enlace.
 4. Mantén la validación en borrador mientras preparas los registros e imágenes.
 
 El cliente asignado podrá cambiar los textos y la descripción desde su ficha. Las cargas, la configuración del resultado y la activación quedan en manos del administrador.
@@ -46,7 +46,7 @@ El cliente asignado podrá cambiar los textos y la descripción desde su ficha. 
 
 ![Mesa de inspección CSV con entrada, mapeo, revisión y publicación](./figuras/carga-csv/carga-csv.svg)
 
-Explora la [simulación de carga y publicación CSV](./figuras/carga-csv/index.html) para practicar con tres registros ficticios, corregir un mapeo y comprobar por qué un lote con errores no se publica. Descarga el HTML y ábrelo en un navegador si tu visor del repositorio solo muestra el código. La simulación funciona sin conexión y no modifica datos de Valweb. Publicar una base y activar su enlace son pasos separados.
+Explora la [simulación de carga y publicación CSV](./figuras/carga-csv/index.html) para practicar con tres registros ficticios, corregir un mapeo y comprobar por qué un lote con errores no se publica. Descarga el HTML y ábrelo en un navegador si tu visor del repositorio solo muestra el código. La simulación funciona sin conexión y no modifica datos de Verifolia. Publicar una base y activar su enlace son pasos separados.
 
 1. Abre la validación y entra en **Registros**.
 2. Carga un CSV UTF-8 con encabezados. Asigna las columnas `folio` y `alfanum`; `tipo` y `otro` son opcionales.
@@ -58,10 +58,10 @@ El alfanumérico identifica la búsqueda. El folio se conserva como texto para r
 
 ## 4. Cargar imágenes y mostrarlas en la consulta pública
 
-1. En **Ajustes generales → Almacenamiento**, define la raíz global local o NFS. NFS debe estar montado y permitir lectura y escritura al servicio Valweb.
+1. En **Ajustes generales → Almacenamiento**, define la raíz global local o NFS. NFS debe estar montado y permitir lectura y escritura al servicio Verifolia.
 2. En la validación, abre **Imágenes**, selecciona el destino configurado y crea la carpeta. La ruta se separa por cuenta y validación.
 3. Para cargar desde el panel, selecciona un ZIP o una imagen individual. El nombre debe coincidir con el código alfanumérico del registro: por ejemplo, `CF2026001.png` se relaciona con `CF2026001`. En lotes, cada imagen conserva su propio nombre.
-4. Valweb procesa las imágenes para la consulta y las relaciona con la base publicada. Revisa el resultado del lote y confirma los reemplazos cuando se solicite.
+4. Verifolia procesa las imágenes para la consulta y las relaciona con la base publicada. Revisa el resultado del lote y confirma los reemplazos cuando se solicite.
 5. Para recibir archivos por FTP, deposita los originales en `por_procesar/` dentro de la carpeta de esa validación. Vuelve al panel y usa **Procesar**; revisa el lote y confirma reemplazos pendientes. Los originales se eliminan después de publicarse correctamente.
 6. Abre **Apariencia → Resultado público** y habilita **Imagen**. Antes de activar, confirma que las imágenes requeridas estén listas.
 7. Prueba el enlace con un alfanumérico conocido. La imagen asociada aparecerá en el visor del resultado; revisa que corresponda al registro y que se vea correctamente en celular.

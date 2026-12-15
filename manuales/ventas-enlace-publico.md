@@ -1,13 +1,13 @@
 # Guía comercial del enlace público
 
-**Para:** equipo comercial y personas que presentan Valweb
+**Para:** equipo comercial y personas que presentan Verifolia
 **Objetivo:** explicar el valor de una consulta documental y demostrarla en pocos minutos.
 
 ![Consulta móvil con datos del resultado y la imagen del documento en el visor](./imagenes/enlace-publico-movil.png)
 
 ## La propuesta en una frase
 
-Valweb convierte un enlace compartido y un código alfanumérico en una consulta documental sencilla: la persona escribe su código y ve únicamente los datos e imágenes que la organización decidió publicar.
+Verifolia convierte un enlace compartido y un código alfanumérico en una consulta documental sencilla: la persona escribe su código y ve únicamente los datos e imágenes que la organización decidió publicar.
 
 ## Qué vive la persona que consulta
 
@@ -44,7 +44,7 @@ Antes de la reunión, solicita a la persona administradora un enlace activo y un
 
 ## Cómo explicar disponibilidad y privacidad
 
-El enlace solo realiza consultas cuando la organización habilitó la validación y publicó una base. Mientras se prepara o está desactivada, Valweb muestra una pantalla amable que indica que la consulta aún no está habilitada.
+El enlace solo realiza consultas cuando la organización habilitó la validación y publicó una base. Mientras se prepara o está desactivada, Verifolia muestra una pantalla amable que indica que la consulta aún no está habilitada.
 
 La página responde con los campos configurados para el resultado. No presenta un buscador de bases ni una lista de registros. Evita describirla como una garantía absoluta de autenticidad o como protección contra capturas de pantalla: el navegador autorizado puede mostrar los píxeles del documento.
 

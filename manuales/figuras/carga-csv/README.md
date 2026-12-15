@@ -1,6 +1,6 @@
 # Simulación de carga y publicación CSV
 
-Abre [index.html](./index.html) directamente en un navegador, incluso sin conexión. No requiere arrancar Valweb. Si GitHub u otro visor muestra el código del HTML, descarga el archivo y ábrelo localmente. [oscuro.html](./oscuro.html) ofrece la misma figura en tema oscuro; [carga-csv.svg](./carga-csv.svg) es la versión estática del manual.
+Abre [index.html](./index.html) directamente en un navegador, incluso sin conexión. No requiere arrancar Verifolia. Si GitHub u otro visor muestra el código del HTML, descarga el archivo y ábrelo localmente. [oscuro.html](./oscuro.html) ofrece la misma figura en tema oscuro; [carga-csv.svg](./carga-csv.svg) es la versión estática del manual.
 
 El archivo del ejemplo contiene las columnas `folio`, `alfanum` y `tipo`. Selecciona el origen de cada campo y pulsa **Asignar columnas**; no se procesa hasta completar correctamente los tres mapeos.
 

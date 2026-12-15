@@ -105,6 +105,16 @@ model SmtpSettings {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 }
 
+model PublicBrandSettings {
+  id Int @id @default(1)
+  name String @default("Verifolia") @db.VarChar(60)
+  logoUrl String? @db.VarChar(2048)
+  primaryColor String @default("#183D38") @db.VarChar(7)
+  accentColor String @default("#D2E875") @db.VarChar(7)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@map("PublicBrandSettings")
+}
+
 enum ValidationStatus {
   DRAFT
   ACTIVE

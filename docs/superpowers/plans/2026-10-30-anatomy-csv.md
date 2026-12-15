@@ -4,7 +4,7 @@
 
 **Goal:** Entregar la figura autónoma del caso 1 elegido por el usuario.
 
-**Architecture:** HTML independiente generado con SVG de Anatomy, CSS y JavaScript incluidos. Un modelo puro de demostración controla estados, texto y posición; no importa servicios de Valweb ni accede a red.
+**Architecture:** HTML independiente generado con SVG de Anatomy, CSS y JavaScript incluidos. Un modelo puro de demostración controla estados, texto y posición; no importa servicios de Verifolia ni accede a red.
 
 **Tech Stack:** Node.js, SVG, HTML, CSS, node:test; Chromium para comprobación visual.
 

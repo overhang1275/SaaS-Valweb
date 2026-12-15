@@ -34,11 +34,12 @@ recover(){
   fi
 }
 die(){ printf '\nERROR: %s\n' "$*" >&2; recover; exit 1; }
-ask(){ local prompt=$1 default=$2 value; read -r -p "$prompt [$default]: " value; printf '%s' "${value:-$default}"; }
+ask(){ local prompt=$1 default=$2 value; if [[ -n $default ]]; then read -r -p "$prompt [$default]: " value; else read -r -p "$prompt: " value; fi; printf '%s' "${value:-$default}"; }
 yesno(){ local prompt=$1 answer; read -r -p "$prompt [s/N]: " answer; [[ $answer =~ ^[sS]$ ]]; }
 envq(){ local value=$1; [[ $value != *$'\n'* && $value != *$'\r'* ]] || die 'No se admiten saltos de línea en variables de entorno.'; value=${value//\\/\\\\}; value=${value//\"/\\\"}; printf '"%s"' "$value"; }
 valid_url(){ [[ $1 =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?$ ]]; }
 valid_image_gid(){ [[ ${1:-} =~ ^[0-9]+$ ]] && (( 10#$1 >= 1000 && 10#$1 <= 1999 )); }
+valid_validation_limit(){ [[ -z ${1:-} || $1 =~ ^[0-9]+$ ]] || return 1; [[ -z ${1:-} ]] || node -e 'if (!Number.isSafeInteger(Number(process.argv[1]))) process.exit(1)' "$1"; }
 getenv(){ sed -n "s/^$1=//p" "$CONFIG" | tail -n1 | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
 cleanup(){ [[ -z $TMP ]] || rm -rf -- "$TMP"; }
 trap cleanup EXIT
@@ -174,7 +175,7 @@ check(){
 }
 
 [[ ${1:-} == --help || ${1:-} == -h ]] && { usage; exit 0; }
-[[ ${1:-} == --check ]] && { bash -n "$0" && [[ $(envq 'a b#$x"') == '"a b#$x\""' ]] && valid_url 'https://val-web.computerform.com.mx' && ! valid_url 'https://example.test/path' && valid_image_gid "$IMAGE_GID" && printf 'Sintaxis y validaciones correctas.\n'; exit; }
+[[ ${1:-} == --check ]] && { bash -n "$0" && [[ $(envq 'a b#$x"') == '"a b#$x\""' ]] && valid_url 'https://val-web.computerform.com.mx' && ! valid_url 'https://example.test/path' && valid_image_gid "$IMAGE_GID" && valid_validation_limit '' && valid_validation_limit 0 && valid_validation_limit 10 && ! valid_validation_limit -1 && ! valid_validation_limit 9007199254740992 && printf 'Sintaxis y validaciones correctas.\n'; exit; }
 [[ $# -eq 0 ]] || { usage >&2; exit 2; }
 check
 
@@ -335,11 +336,13 @@ if [[ ! -f $CONFIG ]]; then
   SMTP_FROM=$(ask 'Correo remitente' "$SMTP_USER")
   ADMIN_EMAIL=$(ask 'Correo del administrador inicial' '')
   ADMIN_NAME=$(ask 'Nombre del administrador inicial' 'Administrador')
+  LIMIT_VAL_WEB=$(ask 'Máximo global de validaciones web (vacío = sin límite; 0 = no permitir nuevas)' '')
   read -r -s -p 'Contraseña inicial (mínimo 12 caracteres): ' ADMIN_PASSWORD; printf '\n'
   (( ${#ADMIN_PASSWORD} >= 12 && ${#ADMIN_PASSWORD} <= 128 )) || die 'Contraseña debe tener entre 12 y 128 caracteres.'
   valid_url "$PUBLIC_URL" || die 'La URL pública debe ser http(s)://dominio o IP, sin ruta.'
   [[ $TZ =~ ^[A-Za-z0-9_+/-]+$ ]] && node -e 'try{new Intl.DateTimeFormat("en",{timeZone:process.argv[1]})}catch{process.exit(1)}' "$TZ" || die 'Zona horaria inválida.'
   [[ $SMTP_PORT =~ ^(465|587)$ ]] || die 'Usa el puerto SMTP 465 o 587.'
+  valid_validation_limit "$LIMIT_VAL_WEB" || die 'El límite de validaciones debe ser un entero igual o mayor que cero, o quedar vacío.'
   [[ $APP_PORT != "$SMTP_PORT" ]] || die 'El puerto de Valweb debe ser distinto al puerto SMTP.'
   [[ $ADMIN_EMAIL =~ ^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$ ]] || die 'Correo administrador inválido.'
   [[ -n $SMTP_FROM ]] || SMTP_FROM=$SMTP_USER
@@ -360,6 +363,7 @@ if [[ ! -f $CONFIG ]]; then
     printf 'SMTP_HOST=%s\nSMTP_PORT=%s\n' "$(envq "$SMTP_HOST")" "$SMTP_PORT"
     printf 'SMTP_USER=%s\nSMTP_PASSWORD=%s\nSMTP_FROM=%s\n' "$(envq "$SMTP_USER")" "$(envq "$SMTP_PASSWORD")" "$(envq "$SMTP_FROM")"
     printf 'IMAGE_STORAGE_DIR=%s\nIMPORT_STORAGE_DIR=%s\n' "$DATA/images" "$DATA/imports"
+    printf 'LIMIT_VAL_WEB=%s\n' "$(envq "$LIMIT_VAL_WEB")"
     printf 'MAX_ZIP_BYTES=53687091200\nMAX_EXPANDED_BYTES=107374182400\nTRUST_PROXY=true\n'
     printf 'ADMIN_EMAIL=%s\nADMIN_NAME=%s\nADMIN_PASSWORD=%s\n' "$(envq "$ADMIN_EMAIL")" "$(envq "$ADMIN_NAME")" "$(envq "$ADMIN_PASSWORD")"
   } > "$CONFIG"

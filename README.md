@@ -1,6 +1,6 @@
-# Valweb
+# Verifolia
 
-SaaS multiusuario de validaciones web de **Computer Forms**. Incluye identidad, administración de cuentas y gestión de validaciones: crear, editar, eliminar, personalizar textos, reservar un enlace UUID, administrar imágenes privadas y activar/desactivar con requisitos comprobados. Incluye carga masiva CSV/ZIP en segundo plano y consulta pública por alfanumérico con campos configurables e imagen por registro.
+SaaS multiusuario de validaciones web **Verifolia**. Incluye identidad, administración de cuentas y gestión de validaciones: crear, editar, eliminar, personalizar textos, reservar un enlace UUID, administrar imágenes privadas y activar/desactivar con requisitos comprobados. Incluye carga masiva CSV/ZIP en segundo plano y consulta pública por alfanumérico con campos configurables e imagen por registro.
 
 ## Manuales de uso
 
@@ -18,10 +18,10 @@ SaaS multiusuario de validaciones web de **Computer Forms**. Incluye identidad, 
 
 ## Instalación en LXC (beta)
 
-El instalador configura Valweb dentro de un contenedor LXC existente; no crea contenedores. Requiere Debian 12/13 o Ubuntu 24.04 con systemd, acceso a Internet y permisos de root. Instala la versión actual del script desde la rama principal:
+El instalador configura Verifolia dentro de un contenedor LXC existente; no crea contenedores. Requiere Debian 12/13 o Ubuntu 24.04 con systemd, acceso a Internet y permisos de root. Instala la versión actual del script desde la rama principal:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Valweb/refs/heads/main/ops/valweb-install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Verifolia/refs/heads/main/ops/valweb-install.sh)"
 ```
 
 El instalador usa `/var/tmp` para descargar y preparar releases, y comprueba que haya al menos 64 MiB libres antes de continuar. Si esa ruta tiene poco espacio, indica otra carpeta local con espacio suficiente mediante `VALWEB_INSTALL_TMP_DIR=/ruta/local` al ejecutar el script. No uses una carpeta dentro del montaje NFS para los temporales de Git.
@@ -39,8 +39,9 @@ Al instalar una versión distinta, después del respaldo y antes de copiar o com
 3. Genera `NEXTAUTH_SECRET` con `openssl rand -hex 48`.
 4. Ejecuta `npm run db:generate` y `npm run db:migrate`.
 5. Define `ADMIN_EMAIL`, `ADMIN_NAME` y `ADMIN_PASSWORD` (12–128 caracteres), y ejecuta `npm run db:seed`. No hay contraseña predeterminada. Repetir el seed conserva la contraseña existente.
-6. Ejecuta `npm run dev` y abre http://localhost:3000/login.
-7. En otra terminal ejecuta `npm run worker:imports`. El servidor web recibe archivos; el worker procesa CSV e imágenes y envía invitaciones y enlaces de recuperación pendientes. Ambos deben usar la misma base y los mismos volúmenes privados.
+6. En la instalación, indica el máximo global de validaciones web no eliminadas. Déjalo vacío para no limitar; con `0` no se podrán crear nuevas. El límite se comparte entre todas las cuentas y eliminar una validación libera su espacio. En instalaciones manuales, configura `LIMIT_VAL_WEB` en el entorno del servidor.
+7. Ejecuta `npm run dev` y abre http://localhost:3000/login.
+8. En otra terminal ejecuta `npm run worker:imports`. El servidor web recibe archivos; el worker procesa CSV e imágenes y envía invitaciones y enlaces de recuperación pendientes. Ambos deben usar la misma base y los mismos volúmenes privados.
 
 En este workspace se dejó un administrador local `admin@valweb.local`. Su contraseña aleatoria se encuentra únicamente en `.env`, campo `ADMIN_PASSWORD`. Ese archivo está excluido de Git y tiene permisos restrictivos. La instancia PostgreSQL local escucha en `127.0.0.1:55432`; desde el 28 de octubre sus datos están en `var/postgres`, excluido de Git, para conservarlos al limpiar `/tmp`. La base temporal anterior ya no estaba disponible: se creó una base nueva y el administrador mediante el seed; esto no recupera los registros anteriores. Para un entorno permanente utiliza PostgreSQL con almacenamiento persistente y copias de seguridad.
 
@@ -55,7 +56,7 @@ Los administradores disponen de `/admin/ajustes`: conexión a la base, estado de
 En este equipo el procesador se instaló como servicio de usuario de systemd, con arranque al iniciar la sesión y recuperación automática tras un fallo. Procesa importaciones y correos pendientes con reintentos. No ejecutes simultáneamente `worker:imports` manualmente si el servicio está activo. La unidad está en `ops/valweb-imports.service`; para instalarla en otro servidor Linux, ajusta `WorkingDirectory` y la ruta de Node antes de habilitarla:
 
 ```sh
-systemctl --user enable --now /ruta/absoluta/SaaS-Valweb/ops/valweb-imports.service
+systemctl --user enable --now /ruta/absoluta/SaaS-Verifolia/ops/valweb-imports.service
 systemctl --user status valweb-imports.service
 journalctl --user -u valweb-imports.service
 ```
@@ -82,7 +83,7 @@ Hasta guardar ajustes desde el panel, se usan las variables del servidor indicad
 
 Después de guardar, pulsa **Enviar correo de prueba**. La prueba usa los ajustes guardados y se dirige al usuario SMTP si es una dirección de correo válida; en otro caso, al remitente. Hay un límite de una prueba por minuto por administrador. Guardar valida los campos, pero la prueba confirma que el servidor acepta las credenciales y el envío. La actualización requiere aplicar la migración `20261102000000_smtp_settings`, incluida en el despliegue del instalador.
 
-Para Office 365 se utiliza STARTTLS en el puerto 587, con verificación del certificado y TLS 1.2 o posterior. No utilices el puerto 465 para este servicio. El buzón debe tener habilitado SMTP AUTH y su política debe permitir el método de autenticación configurado. El login de Valweb es independiente del acceso al buzón.
+Para Office 365 se utiliza STARTTLS en el puerto 587, con verificación del certificado y TLS 1.2 o posterior. No utilices el puerto 465 para este servicio. El buzón debe tener habilitado SMTP AUTH y su política debe permitir el método de autenticación configurado. El login de Verifolia es independiente del acceso al buzón.
 
 La integración actual usa usuario/contraseña SMTP. Microsoft anunció que a finales de diciembre de 2026 la autenticación básica quedará deshabilitada por defecto para tenants existentes; antes del despliegue debe comprobarse la política del tenant y planificar OAuth si corresponde. No se desactivan automáticamente las políticas de seguridad de Microsoft 365. Referencias: [configuración de Microsoft 365](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/how-to-set-up-a-multifunction-device-or-application-to-send-email-using-microsoft-365-or-office-365), [SMTP AUTH](https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/authenticated-client-smtp-submission), [calendario actualizado](https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835).
 
@@ -141,19 +142,19 @@ Límites iniciales:
 
 ## Permisos de NAS para FTP
 
-Las carpetas de validación las crea Valweb dentro de la raíz de imágenes, por ejemplo `/mnt/valweb-nfs/<tenantUUID>_<validationUUID>/por_procesar/`. El usuario del servicio y las cuentas FTP deben compartir un GID numérico para que puedan colaborar sobre NFS.
+Las carpetas de validación las crea Verifolia dentro de la raíz de imágenes, por ejemplo `/mnt/valweb-nfs/<tenantUUID>_<validationUUID>/por_procesar/`. El usuario del servicio y las cuentas FTP deben compartir un GID numérico para que puedan colaborar sobre NFS.
 
 En un LXC sin privilegios con NFS montado en PVE y pasado por `mp0`, traduce los IDs antes de configurar la NAS. Con el mapeo `0 100000 65536`, el GID `1500` del LXC corresponde al `101500` de PVE/NAS. Consulta el [procedimiento de diagnóstico y reparación](manuales/operacion-nfs-lxc.md). Los IDs coinciden directamente solo cuando el mapeo lo permite.
 
 1. En la NAS, crea el grupo de imágenes con el GID que corresponde al host: `101500` en el caso anterior, o `1500` si los IDs no se desplazan. Agrega las cuentas FTP autorizadas, por ejemplo `tecnologias.informacion` e `informacion.variable`.
-2. Asigna ese grupo a la raíz exportada, por ejemplo `/nfs/valweb`, y habilita herencia de permisos/ACL para subcarpetas y archivos. El grupo necesita atravesar y listar directorios; `por_procesar/` necesita escritura para FTP. Los archivos que suba FTP deben quedar legibles por el grupo para que Valweb pueda procesarlos.
+2. Asigna ese grupo a la raíz exportada, por ejemplo `/nfs/valweb`, y habilita herencia de permisos/ACL para subcarpetas y archivos. El grupo necesita atravesar y listar directorios; `por_procesar/` necesita escritura para FTP. Los archivos que suba FTP deben quedar legibles por el grupo para que Verifolia pueda procesarlos.
 3. Dentro del LXC, el instalador usa `valweb-images` con GID `1500` por defecto. Debe ser el grupo **primario** de `valweb`, la web y el worker; `id valweb` debe mostrar `gid=1500(valweb-images)`. La raíz vista desde el LXC también debe tener ese grupo: `stat -c '%g' /mnt/valweb-nfs`. Si está ocupado, elige un ID local libre entre `1000` y `1999` y calcula su equivalente en PVE/NAS. Para cambiar el predeterminado al ejecutar el instalador:
 
    ```bash
-   VALWEB_IMAGE_GID=1501 bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Valweb/refs/heads/main/ops/valweb-install.sh)"
+   VALWEB_IMAGE_GID=1501 bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Verifolia/refs/heads/main/ops/valweb-install.sh)"
    ```
-4. En Valweb, configura como ruta NFS la ruta de montaje del LXC, por ejemplo `/mnt/valweb-nfs`. Cada validación tendrá su propia carpeta y su bandeja `por_procesar/`.
-5. Durante una actualización, el instalador ofrece **Reparar permisos del grupo FTP en carpetas NFS de validaciones existentes**. Responde `s` para cambiar grupo y permisos solo en las carpetas de validación y `por_procesar/`; la raíz debe tener el GID configurado. `procesadas/` y los archivos existentes no se modifican. Si archivos FTP antiguos tampoco son legibles por Valweb, aplica desde la NAS la ACL de lectura del grupo a esos archivos.
+4. En Verifolia, configura como ruta NFS la ruta de montaje del LXC, por ejemplo `/mnt/valweb-nfs`. Cada validación tendrá su propia carpeta y su bandeja `por_procesar/`.
+5. Durante una actualización, el instalador ofrece **Reparar permisos del grupo FTP en carpetas NFS de validaciones existentes**. Responde `s` para cambiar grupo y permisos solo en las carpetas de validación y `por_procesar/`; la raíz debe tener el GID configurado. `procesadas/` y los archivos existentes no se modifican. Si archivos FTP antiguos tampoco son legibles por Verifolia, aplica desde la NAS la ACL de lectura del grupo a esos archivos.
 
 Usa permisos de grupo (directorios `rwx`, archivos FTP legibles por el grupo) y evita `777`. El instalador no cambia la configuración ni las ACL de la NAS.
 
@@ -167,9 +168,9 @@ El nuevo archivo se guarda antes de cambiar la referencia en una transacción. E
 
 Ejecuta `npm run images:cleanup` desde una tarea programada. Elimina solo WebP huérfanas antiguas dentro de `procesadas/` y capturas de trabajos terminales con más de24horas; conserva archivos publicados, `por_procesar/` y capturas de trabajos reintentables o pendientes de revisión. El respaldo del instalador incluye la base y las rutas locales. Verifica que las raíces NFS requeridas estén disponibles, pero no las recorre ni las copia: configura snapshots o respaldos en la NAS para evitar incluir directorios internos como `.snapshots` y depender de permisos remotos desde el LXC. Para recuperación, conserva ambos respaldos: el del instalador y el de la NAS.
 
-## Interfaz de Computer Forms
+## Interfaz de Verifolia
 
-La identidad usa el logo oficial local y los colores corporativos navy/rojo/amarillo; texto y controles respetan contraste. El panel organiza cada validación en **Resumen**, **Registros e imágenes**, **Apariencia** y **Ajustes**, con URL enlazable `?tab=`, navegación por teclado y conservación de formularios/archivos al cambiar de pestaña. Guardar configuración/textos y publicar conserva el comportamiento y permisos existentes. El estado de publicación y enlace siguen disponibles en contexto; en móvil se prioriza el contenido seleccionado.
+La identidad visual propia de Verifolia usa una paleta verde mineral y marfil, navegación oscura y texto y controles con contraste accesible. El panel organiza cada validación en **Resumen**, **Registros e imágenes**, **Apariencia** y **Ajustes**, con URL enlazable `?tab=`, navegación por teclado y conservación de formularios/archivos al cambiar de pestaña. Guardar configuración/textos y publicar conserva el comportamiento y permisos existentes. El estado de publicación y enlace siguen disponibles en contexto; en móvil se prioriza el contenido seleccionado.
 
 El dashboard muestra validaciones y conteos reales. Las listas permiten buscar nombre/título y filtrar estado. La navegación móvil usa un panel lateral accesible; las confirmaciones importantes se muestran en un diálogo con Cancelar/Confirmar y cierre por Escape. Los detalles técnicos e historial son desplegables. Hay ayudas contextuales, skeletons por tipo de ruta, estados de consulta/imagen y reintentos. Las animaciones respetan `prefers-reduced-motion`.
 
@@ -258,7 +259,7 @@ Entrega: `POST /api/public/images` con JSON `{ "grant": "…" }`, cookie `valweb
 
 ## PWA de cada enlace público
 
-Cada `/v/<uuid>` activo puede instalarse como acceso independiente: manifest propio, nombre del título público, iconos de Computer Forms y apertura standalone directamente en esa validación. En navegadores compatibles aparece **Instalar consulta** cuando el navegador habilita el diálogo; la ayuda indica el menú de instalación y Compartir/Añadir a pantalla de inicio en iPhone/iPad.
+Cada `/v/<uuid>` activo puede instalarse como acceso independiente: manifest propio, nombre del título público, iconos de Verifolia y apertura standalone directamente en esa validación. En navegadores compatibles aparece **Instalar consulta** cuando el navegador habilita el diálogo; la ayuda indica el menú de instalación y Compartir/Añadir a pantalla de inicio en iPhone/iPad.
 
 La PWA necesita HTTPS fuera de localhost. El service worker solo controla `/v/` y las navegaciones de consultas públicas. No usa CacheStorage ni guarda resultados, códigos, grants o imágenes para consulta offline. Sin conexión muestra una página genérica de recuperación; siempre se necesita red para validar códigos y obtener documentos. No controla el login ni el panel. Desactivar la validación impide obtener su manifest y nuevas consultas, aunque el acceso directo instalado pueda seguir en el dispositivo.
 

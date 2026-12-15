@@ -61,11 +61,11 @@ try {
   const field = (name: string) => page.getByLabel(name, { exact: true });
   await field("Servidor SMTP").fill("127.0.0.1");
   await field("Puerto SMTP").fill("2525");
-  await field("Remitente").fill("Valweb SMTP <sender@example.test>");
+  await field("Remitente").fill("Verifolia SMTP <sender@example.test>");
   await field("Usuario SMTP").fill(smtpUser);
   await field("Contraseña SMTP").fill(smtpPassword);
   await delay(10500);
-  assert.equal(await field("Remitente").inputValue(), "Valweb SMTP <sender@example.test>", "System refresh must preserve unsaved input");
+  assert.equal(await field("Remitente").inputValue(), "Verifolia SMTP <sender@example.test>", "System refresh must preserve unsaved input");
   assert.equal(await field("Contraseña SMTP").inputValue(), smtpPassword);
   async function submit(name: string) {
     const [response] = await Promise.all([
@@ -86,7 +86,7 @@ try {
   assert(!html.includes(smtpPassword), "Plaintext credentials must not be serialized");
   assert(!html.includes(stored.encryptedPassword!), "Encrypted credentials must not be serialized");
   assert.equal(await field("Contraseña SMTP").inputValue(), "");
-  await field("Remitente").fill("Valweb SMTP <updated@example.test>");
+  await field("Remitente").fill("Verifolia SMTP <updated@example.test>");
   await submit("Guardar configuración");
   assert.equal((await prisma.smtpSettings.findUniqueOrThrow({ where: { id: 1 } })).encryptedPassword, stored.encryptedPassword);
   console.log("PASS blank password retention");
@@ -103,7 +103,7 @@ try {
   assert.equal(captured.length, 1);
   assert.deepEqual(captured[0].recipients, [smtpUser]);
   assert(captured[0].secure, "SMTP authentication must use STARTTLS");
-  assert(captured[0].body.includes("Prueba de correo de Valweb"));
+  assert(captured[0].body.includes("Prueba de correo de Verifolia"));
   const { sendAccessEmail } = await import("../../src/features/identity/mail");
   await sendAccessEmail("worker-probe@example.test", randomBytes(32).toString("hex"), "INVITE");
   assert.equal(captured.length, 2, "A separate sender process must read the saved settings");

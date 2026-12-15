@@ -25,16 +25,16 @@ const controls = `<div id="interactive" hidden>
       <div id="status" role="status" aria-live="off" aria-atomic="true"><h2 id="state-title">Antes de cargar</h2><p id="detail">Elige un CSV de ejemplo.</p></div>
       <div class="published"><p><strong id="base-state">Sin base publicada</strong> · <span id="published-count">0</span> registros del ejemplo</p><p>Enlace: <strong>pendiente de activación</strong></p></div>
       <div class="actions"><button id="tour" aria-pressed="false">Reproducir recorrido</button></div>
-      <p class="sample-note">Simulación educativa. Los pasos no representan tiempos reales ni modifican Valweb.</p>
+      <p class="sample-note">Simulación educativa. Los pasos no representan tiempos reales ni modifican Verifolia.</p>
     </section>
   </div>
 </div>`;
 
 const html = `<!doctype html>
 ${license}
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Cargar, revisar y publicar un CSV · Valweb</title><style>${ISO_CSS}\n${read('style.css')}</style></head>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Cargar, revisar y publicar un CSV · Verifolia</title><style>${ISO_CSS}\n${read('style.css')}</style></head>
 <body class="iso" data-theme="${theme}"><main>
-<header><strong>VALWEB / COMPUTER FORMS</strong><a href="../../panel-administracion-admin.md">Volver al manual</a></header>
+<header><strong>VALWEB</strong><a href="../../panel-administracion-admin.md">Volver al manual</a></header>
 <h1>Cargar no es publicar.</h1>
 <p class="intro">Un archivo entra. El worker revisa sus registros. Tú decides cuándo la base candidata pasa a ser la base publicada.</p>
 <figure class="figure iso-plate" aria-labelledby="figure-title"><figcaption class="figure-top"><span>FIG. 01 · CSV</span><strong id="figure-title">Mesa de inspección de registros</strong></figcaption><div class="stage">${figure()}</div><div class="figure-bottom"><span>Sigue la ficha: entrada → revisión → publicación</span><output data-readout>Antes de cargar</output></div></figure>

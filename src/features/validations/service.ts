@@ -19,6 +19,7 @@ type Texts = z.input<typeof texts>;
 const include = { tenant: { select: { name: true } } } as const;
 const unavailable = () => new Error('La validación no está disponible.');
 const scope = (user: { role: string; tenantId: string | null }): Prisma.ValidationWhereInput => ({ status: { not: 'DELETED' }, deletedAt: null, ...(user.role === 'ADMIN' ? {} : { tenantId: user.tenantId! }) });
+const validationLimit = process.env.LIMIT_VAL_WEB?.trim();
 
 export async function listValidations(actor: Actor) {
   return prisma.$transaction(async tx => {
@@ -62,6 +63,13 @@ export async function createValidation(actor: Actor, input: Texts & { tenantId?:
     if (!tenantId) throw new Error('Selecciona una cuenta activa.');
     const tenant = await tx.tenant.findFirst({ where: { id: tenantId, status: 'ACTIVE' } });
     if (!tenant) throw new Error('Selecciona una cuenta activa.');
+    if (validationLimit) {
+      const max = Number(validationLimit);
+      if (!/^\d+$/.test(validationLimit) || !Number.isSafeInteger(max)) throw new Error('LIMIT_VAL_WEB debe ser un entero igual o mayor que cero.');
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('valweb-validation-limit', 0))`;
+      const total = await tx.validation.count({ where: { status: { not: 'DELETED' }, deletedAt: null } });
+      if (total >= max) throw new Error('La plataforma alcanzó el límite de validaciones web.');
+    }
     const local = await tx.imageStorageLocation.findUnique({ where: { kind: 'LOCAL' }, select: { kind: true } });
     const row = await tx.validation.create({ data: { ...data, tenantId, createdById: user.id, publicToken: randomUUID(), imageStorageKind: local?.kind ?? null }, include });
     await tx.auditLog.create({ data: { actorId: user.id, tenantId, action: 'VALIDATION_CREATED', targetId: row.id } });

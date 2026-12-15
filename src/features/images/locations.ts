@@ -142,7 +142,7 @@ export async function repairConfiguredNfsImageFolders(actor: Actor) {
   const root = await openImageStorageRoot(snapshot.location.rootPath, "NFS");
   try {
     const groupId = (await root.stat()).gid;
-    if (!supplementaryGroups().includes(groupId)) throw new ImageError(409, "Valweb no pertenece al GID de la raíz NFS. Configura el mismo grupo en la NAS y el LXC.");
+    if (!supplementaryGroups().includes(groupId)) throw new ImageError(409, "Verifolia no pertenece al GID de la raíz NFS. Configura el mismo grupo en la NAS y el LXC.");
     const result = await repairNfsImageFolders(root, snapshot.validations.map(row => `${row.tenantId}_${row.id}`), groupId);
     await prisma.auditLog.create({ data: { actorId: snapshot.user.id, action: "NFS_IMAGE_PERMISSIONS_REPAIRED", metadata: { groupId, ...result } } });
     return result;

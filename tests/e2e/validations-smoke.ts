@@ -80,7 +80,7 @@ try {
   await mkdir("docs/design-audit/screenshots", { recursive: true });
   await clientPage.setViewportSize({ width: 390, height: 844 });
   await clientPage.screenshot({ path: "docs/design-audit/screenshots/validation-image-empty-390.png", fullPage: true });
-  const png = await sharp(Buffer.from('<svg width="720" height="400" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="400" fill="#fff"/><rect x="20" y="20" width="680" height="360" rx="8" fill="none" stroke="#b8336a" stroke-width="3"/><text x="360" y="155" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#111827">Constancia de participación</text><text x="360" y="215" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#5f6672">Imagen de prueba de Valweb</text></svg>')).png().toBuffer();
+  const png = await sharp(Buffer.from('<svg width="720" height="400" xmlns="http://www.w3.org/2000/svg"><rect width="720" height="400" fill="#fff"/><rect x="20" y="20" width="680" height="360" rx="8" fill="none" stroke="#b8336a" stroke-width="3"/><text x="360" y="155" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#111827">Constancia de participación</text><text x="360" y="215" font-family="sans-serif" font-size="18" text-anchor="middle" fill="#5f6672">Imagen de prueba de Verifolia</text></svg>')).png().toBuffer();
   await clientPage.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "invalid.png", mimeType: "image/png", buffer: Buffer.from("not an image") });
   await clientPage.getByRole("button", { name: "Cargar imagen", exact: true }).click();
   await clientPage.getByRole("alert").filter({ hasText: "No se pudo leer la imagen" }).waitFor();

@@ -1,6 +1,6 @@
 # Reparar permisos NFS en un LXC sin privilegios
 
-Caso resuelto el 2 de noviembre de 2026. Valweb no podía preparar carpetas de imágenes sobre NFS, aunque el montaje estaba disponible y el usuario pertenecía al grupo de imágenes. La corrección fue ejecutar Valweb con ese grupo como **primario**, reparar los directorios existentes desde PVE y reiniciar la web y el gestor de servicios del usuario.
+Caso resuelto el 2 de noviembre de 2026. Verifolia no podía preparar carpetas de imágenes sobre NFS, aunque el montaje estaba disponible y el usuario pertenecía al grupo de imágenes. La corrección fue ejecutar Verifolia con ese grupo como **primario**, reparar los directorios existentes desde PVE y reiniciar la web y el gestor de servicios del usuario.
 
 El procedimiento corresponde a NFS montado en el host Proxmox y compartido al LXC mediante `mp0`. No requiere convertir el contenedor en privilegiado. Las rutas, IDs y número de contenedor siguientes son los del caso atendido; comprueba los tuyos antes de aplicar cambios.
 
@@ -58,7 +58,7 @@ El nombre del grupo puede variar en la NAS; importa el ID efectivo. Un `65534` v
 
 Antes de la reparación, `valweb` tenía como grupo primario `990` y como secundario `1500`. La web también usaba el grupo privado como primario. Había entradas `por_procesar` con GID `100990` desde PVE, en vez de `101500`, y directorios heredados con propietario `65534`.
 
-Se reprodujo la preparación con el mismo usuario y los mismos helpers de Valweb:
+Se reprodujo la preparación con el mismo usuario y los mismos helpers de Verifolia:
 
 | Ejecución dentro del LXC | Resultado observado |
 | --- | --- |
@@ -89,7 +89,7 @@ stat -c '%n uid=%u gid=%g permisos=%a' \
   "$carpeta" "$carpeta/por_procesar" "$carpeta/procesadas"
 ```
 
-Si falta una subcarpeta, `stat` lo indicará. No recorras `.snapshots`: durante el incidente `find` detectó un bucle en ese directorio de la NAS. El reparador de Valweb usa nombres procedentes de la base de datos y no lo recorre.
+Si falta una subcarpeta, `stat` lo indicará. No recorras `.snapshots`: durante el incidente `find` detectó un bucle en ese directorio de la NAS. El reparador de Verifolia usa nombres procedentes de la base de datos y no lo recorre.
 
 La raíz configurada en Ajustes generales es `/mnt/valweb-nfs`. La carpeta de una validación es `/mnt/valweb-nfs/<tenantUUID>_<validationUUID>`. No confundas ambas al diagnosticar: aplicar `dirname` a la raíz comprueba `/mnt`, que no es NFS, y produce un falso diagnóstico de montaje ausente.
 
@@ -115,7 +115,7 @@ done
 BASH
 ```
 
-El bloque no cambia imágenes ni aplica permisos recursivos. Conserva el modo de `procesadas`. Las subcarpetas faltantes se preparan posteriormente desde Valweb. En el caso atendido se corrigieron los directorios de cinco carpetas existentes, cuatro de ellas seleccionadas como destino NFS en la base de datos.
+El bloque no cambia imágenes ni aplica permisos recursivos. Conserva el modo de `procesadas`. Las subcarpetas faltantes se preparan posteriormente desde Verifolia. En el caso atendido se corrigieron los directorios de cinco carpetas existentes, cuatro de ellas seleccionadas como destino NFS en la base de datos.
 
 Si PVE rechaza `chown`, revisa las políticas de la exportación y realiza la corrección en la NAS usando su ruta local. No cambies los IDs del LXC para eludir el rechazo. La raíz del caso tenía UID `0` y GID `101500` desde PVE; no fue necesario cambiar su propietario.
 
@@ -191,7 +191,7 @@ Este reparador corrige las carpetas existentes de las validaciones seleccionadas
 Resultados comprobados al cerrar el incidente:
 
 - Reparador: `{ repaired: 4, missing: 0 }`.
-- Preparación mediante los helpers de Valweb: correcta en las cuatro validaciones NFS configuradas.
+- Preparación mediante los helpers de Verifolia: correcta en las cuatro validaciones NFS configuradas.
 - Carpeta temporal nueva: modo `2770`, grupo `1500` y entrada FTP con la misma herencia.
 - Escritura y lectura de un archivo temporal: correctas; se retiraron el archivo y los directorios de prueba.
 - Web y worker: activos, ambos con GID primario `1500` en sus procesos.
@@ -239,11 +239,11 @@ No reduzcas el umbral del importador ni borres sus archivos para eludir el contr
 
 ## Guardar imágenes directamente desde Windows por SMB
 
-La NAS identificada por el operador es una Buffalo TS51220R1AC. El objetivo es que Windows genere los originales directamente en `\\192.168.200.1\01a18852_0a54c-743d\<tenantUUID>_<validationUUID>\por_procesar`, mientras Valweb accede a los mismos archivos por NFS. Después se inicia el procesamiento desde el panel; guardar por SMB no lo inicia automáticamente.
+La NAS identificada por el operador es una Buffalo TS51220R1AC. El objetivo es que Windows genere los originales directamente en `\\192.168.200.1\01a18852_0a54c-743d\<tenantUUID>_<validationUUID>\por_procesar`, mientras Verifolia accede a los mismos archivos por NFS. Después se inicia el procesamiento desde el panel; guardar por SMB no lo inicia automáticamente.
 
 Windows podía abrir la raíz del recurso, pero no las carpetas de validaciones. El grupo local de la NAS es `g_valweb`, GID `1500`; las carpetas preparadas desde el LXC pertenecían al GID `101500` visto desde la NAS. La raíz admitía acceso con modo `2777`, mientras las validaciones tenían `2770`. Esa diferencia explicaba que se pudiera entrar al recurso pero no atravesar sus subcarpetas con el grupo `1500`.
 
-Buffalo limita los grupos creados desde su interfaz a IDs entre `1000` y `1999`; no se puede crear allí un grupo `101500`. El nombre `g_valweb` es válido. La opción de permisos avanzados de subcarpetas documentada para la serie TS5020 requiere que solo esté habilitado SMB, por lo que no debe habilitarse desactivando el NFS que utiliza Valweb. Referencias oficiales: [creación de grupos](https://www.buffaloamericas.com/knowledge-base/KB1148) y [permisos de subcarpetas](https://www.buffaloamericas.com/knowledge-base/KB5142).
+Buffalo limita los grupos creados desde su interfaz a IDs entre `1000` y `1999`; no se puede crear allí un grupo `101500`. El nombre `g_valweb` es válido. La opción de permisos avanzados de subcarpetas documentada para la serie TS5020 requiere que solo esté habilitado SMB, por lo que no debe habilitarse desactivando el NFS que utiliza Verifolia. Referencias oficiales: [creación de grupos](https://www.buffaloamericas.com/knowledge-base/KB1148) y [permisos de subcarpetas](https://www.buffaloamericas.com/knowledge-base/KB5142).
 
 Se intentó asignar una ACL POSIX para el grupo `1500` mediante `setfacl` exclusivamente en una carpeta temporal del montaje NFSv4. El montaje respondió `Operation not supported`; se retiró la carpeta. Esto confirma que ese método no está disponible por el montaje actual, no que el sistema de archivos interno de la NAS carezca de toda forma de ACL.
 
@@ -264,6 +264,6 @@ lxc.idmap: g 1501 101501 64035
 
 Esto conserva todos los UID y el desplazamiento de los GID excepto el `1500`, que pasa directamente al host. Se comprobó que los rangos cubren los 65536 GID del contenedor sin solaparse. PVE necesitaría autorizar además `root:1500:1` en `/etc/subgid`, conservando la autorización existente `root:100000:65536`.
 
-Antes de aplicar, hay que respaldar ambos archivos e inventariar los propietarios, grupos y modos de los archivos afectados. También hay numerosos archivos locales de Valweb con grupo de host `101500`: cambiar únicamente `lxc.idmap` los dejaría fuera del mapeo. La migración debe actualizar ese grupo a `1500` tanto en el rootfs como en los directorios y archivos NFS gestionados, preservando UID, modos y contenido y excluyendo `.snapshots` y enlaces externos.
+Antes de aplicar, hay que respaldar ambos archivos e inventariar los propietarios, grupos y modos de los archivos afectados. También hay numerosos archivos locales de Verifolia con grupo de host `101500`: cambiar únicamente `lxc.idmap` los dejaría fuera del mapeo. La migración debe actualizar ese grupo a `1500` tanto en el rootfs como en los directorios y archivos NFS gestionados, preservando UID, modos y contenido y excluyendo `.snapshots` y enlaces externos.
 
-La intervención requiere detener y arrancar el contenedor, después de esperar a que no haya importaciones procesándose. Al terminar deben verificarse el mapeo efectivo, los grupos de web y worker, la preparación de carpetas nuevas y existentes, la escritura desde Windows en `por_procesar` y la lectura de ese original por Valweb. El usuario de Windows debe pertenecer a `g_valweb` y tener acceso de lectura y escritura al recurso compartido en Buffalo. `procesadas` sigue siendo almacenamiento de Valweb; no es la bandeja para generar originales.
+La intervención requiere detener y arrancar el contenedor, después de esperar a que no haya importaciones procesándose. Al terminar deben verificarse el mapeo efectivo, los grupos de web y worker, la preparación de carpetas nuevas y existentes, la escritura desde Windows en `por_procesar` y la lectura de ese original por Verifolia. El usuario de Windows debe pertenecer a `g_valweb` y tener acceso de lectura y escritura al recurso compartido en Buffalo. `procesadas` sigue siendo almacenamiento de Verifolia; no es la bandeja para generar originales.

@@ -14,7 +14,7 @@ const schema = z.object({
     if (!noControls(value)) return false;
     const addresses = addressparser(value);
     return addresses.length === 1 && "address" in addresses[0] && z.email().safeParse(addresses[0].address).success;
-  }, "Indica un único correo remitente válido, por ejemplo Valweb <correo@dominio.com>."),
+  }, "Indica un único correo remitente válido, por ejemplo Verifolia <correo@dominio.com>."),
   user: z.string().trim().max(254).refine(noControls, "El usuario SMTP contiene caracteres no válidos."),
   password: z.string().max(4096, "La contraseña SMTP es demasiado larga.").default(""),
 });

@@ -56,7 +56,7 @@ export async function openImageStorageRoot(rootPath: string, kind: StorageKind, 
       const filename = join(handlePath(handle), `.valweb-probe-${randomUUID()}`);
       const file = await open(filename, constants.O_RDWR | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW, 0o600);
       try {
-        const data = Buffer.from("Valweb storage check");
+        const data = Buffer.from("Verifolia storage check");
         await file.writeFile(data);
         const copy = Buffer.alloc(data.length);
         await file.read(copy, 0, copy.length, 0);
