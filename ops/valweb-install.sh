@@ -398,7 +398,8 @@ if [[ $MODE != keep ]]; then
   chown -R valweb:valweb "$RELEASE"
   su -s /bin/bash valweb -c "cd '$RELEASE' && npm ci --include=dev --no-audit --no-fund"
   run_as_valweb npx prisma generate
-  run_as_valweb npm run build
+  run_as_valweb env -u VALWEB_TEST_INSTANCE npm run build
+  [[ -s $RELEASE/.next/BUILD_ID ]] || die 'El build de producción no creó .next/BUILD_ID; no se cambiará el release actual.'
   systemctl stop "$SERVICE" 2>/dev/null || true
   userctl stop "$WORKER" 2>/dev/null || true
   SERVICES_STOPPED=1
@@ -439,7 +440,7 @@ EnvironmentFile=$CONFIG
 Environment=NODE_ENV=production
 Environment=XDG_RUNTIME_DIR=/run/user/$VALWEB_UID
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$VALWEB_UID/bus
-ExecStart=/usr/bin/npm run start -- --port=$PORT
+ExecStart=/usr/bin/env -u VALWEB_TEST_INSTANCE /usr/bin/npm run start -- --port=$PORT
 Restart=on-failure
 RestartSec=5
 UMask=0077
