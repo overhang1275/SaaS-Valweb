@@ -33,6 +33,46 @@ RELEASES=$(realpath -e -- "$APP/releases") || die 'No se encontró el directorio
 
 if [[ ${1:-} == --check ]]; then
   (cd "$RELEASE" && node -e 'for (const name of ["dotenv", "pg", "argon2"]) require.resolve(name)') || die 'Falta una dependencia necesaria en el release activo.'
+  node --input-type=commonjs - "$CONFIG" "$RELEASE" <<'NODE'
+const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const [configPath, release] = process.argv.slice(2);
+let config;
+try {
+  config = require('dotenv').parse(fs.readFileSync(configPath, 'utf8'));
+} catch {
+  console.error('No se pudo leer la configuración de Valweb.');
+  process.exit(78);
+}
+if (!config.DATABASE_URL?.trim()) {
+  console.error('DATABASE_URL no está configurada en /etc/valweb/.env.');
+  process.exit(78);
+}
+const child = String.raw`
+const { Client } = require('pg');
+(async () => {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  try {
+    await client.connect();
+    await client.query('SELECT 1');
+    console.log('Conexión a PostgreSQL disponible para valweb.');
+  } finally {
+    await client.end();
+  }
+})().catch((error) => {
+  const details = [error.code, error.syscall, error.address, error.port].filter(Boolean).join(' ');
+  console.error('Falló la conexión a PostgreSQL' + (details ? ': ' + details : '.') );
+  process.exitCode = 1;
+});
+`;
+const env = { ...process.env, ...config, HOME: process.env.HOME, USER: 'valweb', LOGNAME: 'valweb' };
+const result = spawnSync('runuser', ['--preserve-environment', '--user', 'valweb', '--', 'node', '--input-type=commonjs', '-e', child], { cwd: release, env, stdio: 'inherit' });
+if (result.error) {
+  console.error('No se pudo iniciar Node como el usuario valweb.');
+  process.exit(1);
+}
+process.exit(result.status ?? 1);
+NODE
   printf 'Instalación y dependencias disponibles. No se modificó ninguna cuenta.\n'
   exit 0
 fi
@@ -98,7 +138,7 @@ const { z } = require('zod');
     await client.end();
   }
 })().catch(() => {
-  console.error('No se pudo conectar o actualizar la base de Valweb.');
+  console.error('No se pudo conectar a PostgreSQL. Revisa el servicio y la conexión DATABASE_URL configurada en /etc/valweb/.env.');
   process.exitCode = 1;
 });
 `;
