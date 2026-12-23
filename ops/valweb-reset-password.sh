@@ -33,6 +33,7 @@ RELEASES=$(realpath -e -- "$APP/releases") || die 'No se encontró el directorio
 
 if [[ ${1:-} == --check ]]; then
   (cd "$RELEASE" && node -e 'for (const name of ["dotenv", "pg", "argon2"]) require.resolve(name)') || die 'Falta una dependencia necesaria en el release activo.'
+  cd "$RELEASE"
   node --input-type=commonjs - "$CONFIG" "$RELEASE" <<'NODE'
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
