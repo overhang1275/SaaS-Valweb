@@ -21,7 +21,7 @@ SaaS multiusuario de validaciones web **Verifolia**. Incluye identidad, administ
 El instalador configura Verifolia dentro de un contenedor LXC existente; no crea contenedores. Requiere Debian 12/13 o Ubuntu 24.04 con systemd, acceso a Internet y permisos de root. Instala la versión actual del script desde la rama principal:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Verifolia/refs/heads/main/ops/valweb-install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Valweb/main/ops/valweb-install.sh)"
 ```
 
 El instalador usa `/var/tmp` para descargar y preparar releases, y comprueba que haya al menos 64 MiB libres antes de continuar. Si esa ruta tiene poco espacio, indica otra carpeta local con espacio suficiente mediante `VALWEB_INSTALL_TMP_DIR=/ruta/local` al ejecutar el script. No uses una carpeta dentro del montaje NFS para los temporales de Git.
@@ -29,6 +29,20 @@ El instalador usa `/var/tmp` para descargar y preparar releases, y comprueba que
 El instalador crea el grupo local `valweb-images` con GID `1500` por defecto y agrega el servicio `valweb`. Consulta **Permisos de NAS para FTP** antes de recibir imágenes por FTP.
 
 El asistente permite actualizar paquetes, elegir una release o un commit, configurar la aplicación y respaldar datos antes de actualizar. Los archivos se guardan en `/opt/valweb`, la configuración en `/etc/valweb/.env` y los datos en `/var/lib/valweb`. La beta necesita un proxy TLS externo para servir HTTPS. Conserva los respaldos: las migraciones de base de datos no se revierten automáticamente.
+
+### Restablecer una contraseña desde el LXC
+
+Si perdiste la contraseña, entra al contenedor como `root` y ejecuta el asistente local. No envía correos; solicita el correo de la cuenta y una contraseña nueva, y cierra sus sesiones activas.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Valweb/main/ops/valweb-reset-password.sh | bash
+```
+
+Para comprobar primero los requisitos sin cambiar cuentas:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/overhang1275/SaaS-Valweb/main/ops/valweb-reset-password.sh | bash -s -- --check
+```
 
 Al instalar una versión distinta, después del respaldo y antes de copiar o compilar la candidata, el instalador elimina los releases anteriores y conserva únicamente la versión instalada y la seleccionada. Si la nueva falla, restaura el enlace a la instalada. Se detiene sin limpiar si detecta datos persistentes, montajes o procesos usando un release que iba a retirar; los directorios desconocidos y enlaces simbólicos no se borran. Seleccionar el commit ya instalado conserva esa versión sin reconstruirla. La opción de mantener la instalación actual no ejecuta esta limpieza.
 
